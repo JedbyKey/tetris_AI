@@ -1,15 +1,14 @@
 import random
 from copy import deepcopy
-from agent import give_moves
 
 
 EXTRA_ROWS = 4
 VISIBLE_ROWS = 20
-TOTAL_ROWS = EXTRA_ROWS + VISIBLE_ROWS  # 24
+TOTAL_ROWS = EXTRA_ROWS + VISIBLE_ROWS
 COLS = 10
 
 
-def create_field():
+def create_field() -> list[list[int]]:
     return [[0] * COLS for _ in range(TOTAL_ROWS)]
 
 
@@ -18,22 +17,22 @@ FIELD = create_field()
 
 BLOCK_SHAPES = {
     1: [  # I
-        [(0, 0), (0, 1), (0, 2), (0, 3)],  # 0°
-        [(0, 2), (1, 2), (2, 2), (3, 2)],  # 90°
-        [(3, 0), (3, 1), (3, 2), (3, 3)],  # 180°
-        [(0, 1), (1, 1), (2, 1), (3, 1)]  # 270°
+        [(0, 0), (0, 1), (0, 2), (0, 3)],
+        [(0, 2), (1, 2), (2, 2), (3, 2)],
+        [(3, 0), (3, 1), (3, 2), (3, 3)],
+        [(0, 1), (1, 1), (2, 1), (3, 1)]
     ],
     2: [  # J
-        [(0, 0), (1, 0), (1, 1), (1, 2)],  # 0°
-        [(0, 1), (0, 2), (1, 1), (2, 1)],  # 90°
-        [(1, 0), (1, 1), (1, 2), (2, 2)],  # 180°
-        [(0, 1), (1, 1), (2, 0), (2, 1)]  # 270°
+        [(0, 0), (1, 0), (1, 1), (1, 2)],
+        [(0, 1), (0, 2), (1, 1), (2, 1)],
+        [(1, 0), (1, 1), (1, 2), (2, 2)],
+        [(0, 1), (1, 1), (2, 0), (2, 1)]
     ],
     3: [  # L
-        [(0, 2), (1, 0), (1, 1), (1, 2)],  # 0°
-        [(0, 1), (1, 1), (2, 1), (2, 2)],  # 90°
-        [(1, 0), (1, 1), (1, 2), (2, 0)],  # 180°
-        [(0, 0), (0, 1), (1, 1), (2, 1)]  # 270°
+        [(0, 2), (1, 0), (1, 1), (1, 2)],
+        [(0, 1), (1, 1), (2, 1), (2, 2)],
+        [(1, 0), (1, 1), (1, 2), (2, 0)],
+        [(0, 0), (0, 1), (1, 1), (2, 1)]
     ],
     4: [  # O
         [(0, 0), (0, 1), (1, 0), (1, 1)],
@@ -42,24 +41,25 @@ BLOCK_SHAPES = {
         [(0, 0), (0, 1), (1, 0), (1, 1)]
     ],
     5: [  # S
-        [(0, 1), (0, 2), (1, 0), (1, 1)],  # 0°
-        [(0, 1), (1, 1), (1, 2), (2, 2)],  # 90°
-        [(1, 1), (1, 2), (2, 0), (2, 1)],  # 180°
-        [(0, 0), (1, 0), (1, 1), (2, 1)]  # 270°
+        [(0, 1), (0, 2), (1, 0), (1, 1)],
+        [(0, 1), (1, 1), (1, 2), (2, 2)],
+        [(1, 1), (1, 2), (2, 0), (2, 1)],
+        [(0, 0), (1, 0), (1, 1), (2, 1)]
     ],
     6: [  # T
-        [(0, 1), (1, 0), (1, 1), (1, 2)],  # 0°
-        [(0, 1), (1, 1), (1, 2), (2, 1)],  # 90°
-        [(1, 0), (1, 1), (1, 2), (2, 1)],  # 180°
-        [(0, 1), (1, 0), (1, 1), (2, 1)]  # 270°
+        [(0, 1), (1, 0), (1, 1), (1, 2)],
+        [(0, 1), (1, 1), (1, 2), (2, 1)],
+        [(1, 0), (1, 1), (1, 2), (2, 1)],
+        [(0, 1), (1, 0), (1, 1), (2, 1)]
     ],
     7: [  # Z
-        [(0, 0), (0, 1), (1, 1), (1, 2)],  # 0°
-        [(0, 2), (1, 1), (1, 2), (2, 1)],  # 90°
-        [(1, 0), (1, 1), (2, 1), (2, 2)],  # 180°
-        [(0, 1), (1, 0), (1, 1), (2, 0)]  # 270°
+        [(0, 0), (0, 1), (1, 1), (1, 2)],
+        [(0, 2), (1, 1), (1, 2), (2, 1)],
+        [(1, 0), (1, 1), (2, 1), (2, 2)],
+        [(0, 1), (1, 0), (1, 1), (2, 0)]
     ]
 }
+
 
 
 SCORE = 0
@@ -73,6 +73,14 @@ current_block = {
     'y': 0  # row
 }
 
+def init_game() -> None:
+    """Initializes the game"""
+    global SCORE, GAME_OVER, FIELD
+    SCORE = 0
+    GAME_OVER = False
+    FIELD = create_field()
+    spawn_block()
+
 
 def get_cells(block=None) -> list[tuple]:
     """Return the list of coordinates (row, col) for a piece"""
@@ -83,7 +91,7 @@ def get_cells(block=None) -> list[tuple]:
 
 
 def collides(cells: list[tuple]) -> bool:
-    """Checking collides of the pieces and bounds"""
+    """Checking collisions between pieces and bounds"""
     for r, c in cells:
         if c < 0 or c >= COLS or r >= TOTAL_ROWS:
             return True
@@ -169,7 +177,12 @@ def burn_lines() -> None:
     score_map = {1: 40, 2: 100, 3: 300, 4: 1200}
     SCORE += score_map.get(lines_cleared, 0)
 
-
+def check_game_over() -> None:
+    global FIELD, GAME_OVER, TOTAL_ROWS, COLS
+    for i in range(20, TOTAL_ROWS + 1):
+        for j in range(COLS):
+            if FIELD[TOTAL_ROWS - i][j] == 1:
+                GAME_OVER = True
 
 def drop(moves: list[int]) -> None:
     """Applies moves, drops piece, burns lines"""
@@ -177,36 +190,39 @@ def drop(moves: list[int]) -> None:
     apply_moves(moves)
     hard_drop()
     burn_lines()
+    check_game_over()
     current_block = None
 
 
-def game_step() -> None:
-    """One full game step. If current piece doesn't exist - creates the new one"""
-    global current_block
-    if current_block is None or current_block.get('id') == 0:
-        current_block = {'id': 0, 'rotation': 0, 'x': 0, 'y': 0}
-        spawn_block()
+# def game_step() -> None:
+#     """One full game step. If current piece doesn't exist - creates the new one"""
+#     global current_block
+#     if current_block is None or current_block.get('id') == 0:
+#         current_block = {'id': 0, 'rotation': 0, 'x': 0, 'y': 0}
+#         spawn_block()
 
-
-def game() -> int:
-    """Main cycle of the game, return total score"""
-    global GAME_OVER, current_block
-    global FIELD, SCORE
-    FIELD = create_field()
-    SCORE = 0
-    GAME_OVER = False
-    current_block = None
-
+def game_iteration(moves: list[int]) -> None:
+    drop(moves)
+    if GAME_OVER:
+        return
     spawn_block()
 
-    while not GAME_OVER:
-        moves = give_moves()
-        drop(moves)
-        if GAME_OVER:
-            break
-        spawn_block()
 
-    return SCORE
+
+# def game(moves: list[int]) -> int:
+#     """Main cycle of the game, return total score"""
+#     global GAME_OVER, current_block
+#     global FIELD, SCORE
+#     FIELD = create_field()
+#     SCORE = 0
+#     GAME_OVER = False
+#     current_block = None
+#
+#     while not GAME_OVER:
+#         game_iteration(moves)
+#
+#     print(SCORE)
+#     return SCORE
 
 
 def get_state() -> dict:
@@ -215,13 +231,9 @@ def get_state() -> dict:
     Field: TOTAL_ROWS x COLS, where 0 - empty, 1 - filled, 2 - current piece
     """
     state_field = deepcopy(FIELD)
-    if not GAME_OVER and current_block is not None and current_block['id'] != 0:
-        for r, c in get_cells():
-            if 0 <= r < TOTAL_ROWS and 0 <= c < COLS:
-                state_field[r][c] = 2
     return {
         'field': state_field,
-        'current_block': current_block,
         'score': SCORE,
+        'current_block': current_block,
         'game_over': GAME_OVER
     }
